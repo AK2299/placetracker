@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Placement Tracker</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="container brand">
+            <span class="brand-mark" aria-hidden="true"><span class="briefcase"></span></span>
+            Placement Tracker
+        </div>
+    </header>
+
+    <main class="container dashboard">
+        <div class="page-heading">
+            <h1>Job applications</h1>
+            <button id="add-application" class="button primary-button" type="button" disabled>
+                <span class="plus" aria-hidden="true">+</span>
+                Add application
+            </button>
+        </div>
+
+        <section class="metrics" aria-label="Filter by application status">
+            <button class="metric" type="button" data-filter="" aria-pressed="true">
+                <span class="metric-label">All applications</span>
+                <strong class="metric-count">—</strong>
+            </button>
+            <button class="metric" type="button" data-filter="APPLIED" data-status="APPLIED" aria-pressed="false">
+                <span class="metric-label">Applied</span>
+                <strong class="metric-count">—</strong>
+            </button>
+            <button class="metric" type="button" data-filter="INTERVIEWING" data-status="INTERVIEWING" aria-pressed="false">
+                <span class="metric-label">Interviewing</span>
+                <strong class="metric-count">—</strong>
+            </button>
+            <button class="metric" type="button" data-filter="OFFER" data-status="OFFER" aria-pressed="false">
+                <span class="metric-label">Offers</span>
+                <strong class="metric-count">—</strong>
+            </button>
+        </section>
+
+        <section class="panel" aria-label="Application list">
+            <div class="toolbar">
+                <div class="search-field">
+                    <label for="search" class="sr-only">Search applications</label>
+                    <span class="search-icon" aria-hidden="true"></span>
+                    <input id="search" type="search" placeholder="Search company, title, or location" autocomplete="off">
+                </div>
+                <div class="status-field">
+                    <label for="status-filter" class="sr-only">Filter by status</label>
+                    <select id="status-filter">
+                        <option value="">All statuses</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="table-state" class="table-state" aria-live="polite">
+                <p id="state-heading" class="state-heading">Loading applications…</p>
+                <p id="state-description" hidden></p>
+                <button id="state-action" class="button secondary-button" type="button" hidden></button>
+            </div>
+
+            <div id="table-wrapper" hidden>
+                <table role="table" aria-label="Job applications">
+                    <colgroup>
+                        <col class="role-column">
+                        <col class="status-column">
+                        <col class="date-column">
+                        <col>
+                        <col class="actions-column">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th scope="col">Role and company</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Applied on</th>
+                            <th scope="col">Location</th>
+                            <th scope="col" class="actions-heading">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="application-rows"></tbody>
+                </table>
+            </div>
+            <div id="results-footer" class="results-footer" hidden>
+                <span id="results-count" role="status"></span>
+            </div>
+        </section>
+        <noscript><p>Enable JavaScript to use Placement Tracker.</p></noscript>
+    </main>
+
+    <template id="application-row">
+        <tr>
+            <td class="role-cell">
+                <strong class="job-title"></strong>
+                <span class="company"></span>
+            </td>
+            <td class="status-cell"><span class="status-badge"></span></td>
+            <td class="date-cell">
+                <span class="mobile-label" aria-hidden="true">Applied on</span>
+                <span class="applied-on"></span>
+            </td>
+            <td class="location-cell">
+                <span class="mobile-label" aria-hidden="true">Location</span>
+                <span class="location"></span>
+            </td>
+            <td class="actions-cell">
+                <div class="row-actions">
+                    <button class="row-button edit-application" type="button">Edit</button>
+                    <button class="row-button delete-application" type="button">Delete</button>
+                </div>
+            </td>
+        </tr>
+    </template>
+
+    <dialog id="application-dialog" aria-labelledby="application-dialog-title">
+        <form id="application-form" class="dialog-content">
+            <h2 id="application-dialog-title">Add application</h2>
+            <fieldset class="form-fields">
+                <legend class="sr-only">Application details</legend>
+                <label>
+                    Company
+                    <input name="company" type="text" maxlength="120" required autofocus>
+                </label>
+                <label>
+                    Job title
+                    <input name="jobTitle" type="text" maxlength="160" required>
+                </label>
+                <div>
+                    <label for="application-status">Status</label>
+                    <select id="application-status" name="status" required></select>
+                </div>
+                <label>
+                    Applied on <span class="optional">(optional)</span>
+                    <input name="appliedOn" type="date" min="1000-01-01" max="9999-12-31">
+                </label>
+                <label class="full-width">
+                    Location <span class="optional">(optional)</span>
+                    <input name="location" type="text" maxlength="120">
+                </label>
+                <label class="full-width">
+                    Notes <span class="optional">(optional)</span>
+                    <textarea name="notes" rows="3" maxlength="2000"></textarea>
+                </label>
+            </fieldset>
+            <p id="form-error" class="error-message" role="alert" hidden></p>
+            <div class="dialog-actions">
+                <button id="cancel-edit" class="button secondary-button" type="button">Cancel</button>
+                <button id="save-application" class="button primary-button" type="submit">Save application</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-description">
+        <form id="delete-form" class="dialog-content">
+            <h2 id="delete-dialog-title">Delete application?</h2>
+            <p id="delete-description"></p>
+            <p id="delete-error" class="error-message" role="alert" hidden></p>
+            <div class="dialog-actions">
+                <button id="cancel-delete" class="button secondary-button" type="button" autofocus>Cancel</button>
+                <button id="confirm-delete" class="button danger-button" type="submit">Delete application</button>
+            </div>
+        </form>
+    </dialog>
+
+    <p id="notice" class="notice" role="status"></p>
+</body>
+</html>
